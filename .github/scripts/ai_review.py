@@ -46,7 +46,7 @@ LEAK = (
     "> 1. push 를 멈춥니다\n"
     "> 2. Upstage Console 에서 그 키를 폐기합니다\n"
     "> 3. 새 키를 발급합니다\n"
-    "> 4. .env 와 GitHub Secrets 의 키를 새 키로 바꿉니다(배포했다면 Streamlit Secrets 도)\n"
+    "> 4. 노출된 키를 넣어 둔 곳만 새 키로 바꿉니다(2일차 키는 .env 와 GitHub Secrets, 5일차 전용 키는 Streamlit Secrets)\n"
     "> 5. 파일에 적힌 키를 지우고 commit, push 합니다\n"
     "> 6. 강사나 현장조교에게 알립니다\n"
     ">\n"
