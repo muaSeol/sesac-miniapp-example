@@ -10,13 +10,16 @@ from dotenv import load_dotenv
 from solar import chat
 
 # 바꿀 자리: SYSTEM_PROMPT 와 생성 파라미터
+# 주제와 다른 입력일 때 보이는 한 문장. SYSTEM_PROMPT 와 feature_1 이 가져다 쓰므로 여기서만 바꿉니다
+OFF_TOPIC = "직무 이름과 채용 조건을 적으면 공고 초안을 씁니다."
+
 SYSTEM_PROMPT = (
     "너는 직원 50명 이하 회사에서 채용을 혼자 맡은 담당자를 돕는 도우미다. 한국어로 쓴다. "
     "사용자가 적지 않은 사실(회사 이름, 급여, 근무 시간, 복리후생, 지원 방법)은 지어내지 않고 "
     "[채울 곳: 급여] 처럼 빈칸으로 둔다. "
     "마크다운 기호(#, *)는 쓰지 않는다. "
     "직무 이름이 실제 직업이 아니거나 조건이 채용과 관계없으면 공고를 쓰지 않고 "
-    "'직무 이름과 채용 조건을 적으면 공고 초안을 씁니다.' 한 문장만 답한다."
+    f"'{OFF_TOPIC}' 한 문장만 답한다."
 )
 
 MODEL = "solar-mini-4"
@@ -30,7 +33,7 @@ KEY_HELP = ".env 파일에 UPSTAGE_API_KEY=키 한 줄을 적고 저장합니다
 def feature_1(job, conditions):
     request = (
         "먼저 아래 직무 이름과 조건이 사람을 뽑는 일자리에 관한 것인지 본다. "
-        "아니면 다른 말 없이 '직무 이름과 채용 조건을 적으면 공고 초안을 씁니다.' 한 문장만 답한다.\n\n"
+        f"아니면 다른 말 없이 '{OFF_TOPIC}' 한 문장만 답한다.\n\n"
         f"직무 이름: {job}\n조건:\n{conditions}\n\n"
         "일자리에 관한 것이면 위 내용으로 채용 공고 초안을 쓴다. "
         "소제목 [직무 소개], [하는 일], [자격 요건], [근무 조건], [지원 방법] 다섯 개를 이 순서로 쓴다. "
@@ -43,7 +46,12 @@ def feature_1(job, conditions):
         {"role": "user", "content": request},
     ]
     result = chat(messages, model=MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS)
-    return result["choices"][0]["message"]["content"]
+    answer = result["choices"][0]["message"]["content"]
+    # 답이 안내 문장으로 시작하면 뒤에 초안이 붙어 와도 안내 한 문장만 남깁니다
+    # 한계: 보통 입력인데 답 맨 앞에 안내 문장이 붙으면 뒤의 초안도 함께 사라집니다
+    if answer.strip().startswith(OFF_TOPIC):
+        return OFF_TOPIC
+    return answer
 
 
 def feature_2(draft):
