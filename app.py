@@ -21,7 +21,7 @@ SYSTEM_PROMPT = (
 
 MODEL = "solar-mini-4"
 TEMPERATURE = 0.3  # 낮을수록 같은 입력에 비슷한 답이 나옵니다
-MAX_TOKENS = 500  # 답 길이의 상한(토큰 수)
+MAX_TOKENS = 1500  # 답 길이의 상한(토큰 수). 공고 초안이 잘리지 않게 늘렸습니다
 
 KEY_HELP = ".env 파일에 UPSTAGE_API_KEY=키 한 줄을 적고 저장합니다. 배포한 앱은 Streamlit Secrets 에 같은 이름으로 넣습니다."
 
