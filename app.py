@@ -10,7 +10,13 @@ from dotenv import load_dotenv
 from solar import chat
 
 # 바꿀 자리: SYSTEM_PROMPT 와 생성 파라미터
-SYSTEM_PROMPT = "너는 글을 요약하는 도우미다. 받은 글을 한국어 세 줄로 요약한다. 글에 없는 내용은 쓰지 않는다."
+SYSTEM_PROMPT = (
+    "너는 직원 50명 이하 회사에서 채용을 혼자 맡은 담당자를 돕는 도우미다. 한국어로 쓴다. "
+    "사용자가 적지 않은 사실(회사 이름, 급여, 근무 시간, 복리후생, 지원 방법)은 지어내지 않고 "
+    "[채울 곳: 급여] 처럼 빈칸으로 둔다. "
+    "마크다운 기호(#, *)는 쓰지 않는다."
+)
+
 MODEL = "solar-mini-4"
 TEMPERATURE = 0.3  # 낮을수록 같은 입력에 비슷한 답이 나옵니다
 MAX_TOKENS = 500  # 답 길이의 상한(토큰 수)
@@ -18,11 +24,20 @@ MAX_TOKENS = 500  # 답 길이의 상한(토큰 수)
 KEY_HELP = ".env 파일에 UPSTAGE_API_KEY=키 한 줄을 적고 저장합니다. 배포한 앱은 Streamlit Secrets 에 같은 이름으로 넣습니다."
 
 
-# 바꿀 자리: 기능 함수 두 자리. 기능 1 은 예시입니다. 기능 2 는 같은 모양으로 이 아래에 만듭니다
-def feature_1(text):
+# 바꿀 자리: 기능 함수 두 자리. 기능 1 은 공고 초안입니다. 기능 2 는 같은 모양으로 이 아래에 만듭니다
+def feature_1(job, conditions):
+    request = (
+        "먼저 아래 직무 이름과 조건이 사람을 뽑는 일자리에 관한 것인지 본다. "
+        "아니면 다른 말 없이 '직무 이름과 채용 조건을 적으면 공고 초안을 씁니다.' 한 문장만 답한다.\n\n"
+        f"직무 이름: {job}\n조건:\n{conditions}\n\n"
+        "일자리에 관한 것이면 위 내용으로 채용 공고 초안을 쓴다. "
+        "소제목 [직무 소개], [하는 일], [자격 요건], [근무 조건], [지원 방법] 다섯 개를 이 순서로 쓴다. "
+        "[직무 소개]와 [하는 일]은 직무 이름에 맞게 두세 줄씩 쓴다. "
+        "[근무 조건]에는 급여, 근무 시간, 근무지, 고용 형태를 한 줄씩 쓰고, 조건에 없는 값은 [채울 곳: 항목 이름] 으로 둔다."
+    )
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": text},
+        {"role": "user", "content": request},
     ]
     result = chat(messages, model=MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS)
     return result["choices"][0]["message"]["content"]
@@ -61,17 +76,19 @@ def run_feature(feature, *inputs):
 load_dotenv(".env", override=True)  # 화면을 다시 그릴 때마다 .env 를 다시 읽습니다
 
 # 바꿀 자리: 화면 글(탭 제목, 제목, 설명, 입력 칸 이름, 버튼 글자, 안내 문장)
-st.set_page_config(page_title="글 세 줄 요약")
-st.title("글 세 줄 요약")
-st.write("글을 붙여 넣고 버튼을 누르면 Solar 가 세 줄로 요약합니다.")
+st.set_page_config(page_title="채용 공고 초안 도우미")
+st.title("채용 공고 초안 도우미")
+st.write("직무 이름과 조건 몇 줄을 적으면 공고 초안을 씁니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
 
-text = st.text_area("요약할 글")
-if st.button("요약하기", type="primary"):
-    if not text.strip():
-        st.info("입력 칸이 비어 있습니다. 내용을 적은 뒤 다시 누릅니다.")  # 빈 입력은 호출하지 않습니다
+st.subheader("1. 공고 초안 쓰기")
+job = st.text_input("직무 이름", placeholder="예: 온라인 마케터")
+conditions = st.text_area("조건", max_chars=1000, placeholder="한 줄에 하나씩 적습니다. 예: 경력 1~3년")
+if st.button("공고 초안 쓰기", type="primary"):
+    if not job.strip() or not conditions.strip():
+        st.info("직무 이름과 조건을 모두 적은 뒤 다시 누릅니다.")  # 빈 입력은 호출하지 않습니다
     else:
-        answer = run_feature(feature_1, text)
-        if answer:
-            st.write(answer)
+        draft = run_feature(feature_1, job, conditions)
+        if draft:
+            st.write(draft)
