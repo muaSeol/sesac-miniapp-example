@@ -17,6 +17,15 @@ SYSTEM_PROMPT = """너는 AI 서비스 기획자 신입 지원자의 자소서�
 ## 자소서에서 확인하기 어려운 역량
 공고가 요구하지만 자소서에서 근거를 찾기 어려운 역량을 적는다. 각 항목은 왜 확인하기 어려운지 설명하고, 해당 사항이 없으면 그렇게 적는다.
 자소서에 없는 내용은 경험처럼 제안하지 말고, 필요한 경우 보완할 점으로만 안내한다."""
+REVISION_SYSTEM_PROMPT = """너는 자소서 문장을 다듬는 도우미다.
+입력 내용이 자소서가 아니라면 첨삭하지 말고 정확히 "자소서 내용을 입력해 주세요."만 답한다.
+자소서라면 고치면 좋을 문장만 골라 다음 형식으로 답한다.
+## 고치면 좋을 문장
+각 문장마다 아래 두 항목을 표시한다.
+- 고치기 전: 입력에서 해당 문장을 그대로 가져온다.
+- 고친 문장: 의미와 사실을 유지하며 더 구체적이고 자연스럽게 다듬는다.
+입력에 없는 경험, 성과, 숫자, 이름이나 내용을 덧붙이지 않는다.
+고칠 문장이 없다면 "고치면 좋을 문장이 없습니다."라고 답한다."""
 MODEL = "solar-mini-4"
 TEMPERATURE = 0.3  # 낮을수록 같은 입력에 비슷한 답이 나옵니다
 MAX_TOKENS = 800  # 답 길이의 상한(토큰 수)
@@ -32,6 +41,16 @@ def feature_1(job_posting, essay):
             "role": "user",
             "content": f"채용 공고:\n{job_posting}\n\n자소서:\n{essay}",
         },
+    ]
+    result = chat(messages, model=MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS)
+    return result["choices"][0]["message"]["content"]
+
+
+# 자소서와 무관한 글은 안내하고, 고치기 전·후 문장을 한 번의 Solar 호출로 받습니다.
+def feature_2(essay):
+    messages = [
+        {"role": "system", "content": REVISION_SYSTEM_PROMPT},
+        {"role": "user", "content": f"자소서:\n{essay}"},
     ]
     result = chat(messages, model=MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS)
     return result["choices"][0]["message"]["content"]
@@ -86,5 +105,17 @@ if st.button("핵심 기능 1: 공고와 자소서 비교하기", type="primary"
             st.info("자소서가 비어 있습니다.")
     else:
         answer = run_feature(feature_1, job_posting, essay)
+        if answer:
+            st.markdown(answer)
+
+# 핵심 기능 2 화면
+st.subheader("핵심 기능 2: 자소서 문장 첨삭")
+st.write("자소서를 입력하면 고치면 좋을 문장과 다듬은 문장을 함께 보여 줍니다.")
+revision_essay = st.text_area("첨삭할 자소서", key="revision_essay")
+if st.button("핵심 기능 2: 자소서 첨삭하기"):
+    if not revision_essay.strip():
+        st.info("자소서가 비어 있습니다.")
+    else:
+        answer = run_feature(feature_2, revision_essay)
         if answer:
             st.markdown(answer)
