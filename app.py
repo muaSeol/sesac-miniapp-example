@@ -80,7 +80,10 @@ job_posting = st.text_area("채용 공고")
 essay = st.text_area("내 자소서")
 if st.button("핵심 기능 1: 공고와 자소서 비교하기", type="primary"):
     if not job_posting.strip() or not essay.strip():
-        st.info("채용 공고와 자소서 입력 칸이 비어 있습니다. 두 내용을 모두 적은 뒤 다시 누릅니다.")
+        if not job_posting.strip():
+            st.info("채용 공고가 비어 있습니다.")
+        if not essay.strip():
+            st.info("자소서가 비어 있습니다.")
     else:
         answer = run_feature(feature_1, job_posting, essay)
         if answer:
