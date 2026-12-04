@@ -1,6 +1,6 @@
 # 미니 앱: Streamlit 화면 하나에 Solar 호출을 이은 앱입니다.
 # 실행: uv run streamlit run app.py
-# 자소서 첨삭 도우미의 핵심 기능 1을 제공합니다.
+# "바꿀 자리" 주석 세 곳을 내 주제에 맞게 바꿉니다.
 import os
 
 import requests
@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 from solar import chat
 
+# 바꿀 자리: SYSTEM_PROMPT 와 생성 파라미터
 SYSTEM_PROMPT = """너는 AI 서비스 기획자 신입 지원자의 자소서를 채용 공고와 대조하는 도우미다.
 반드시 입력된 채용 공고와 자소서에 근거해 한국어로 답한다. 자소서에 없는 경험, 성과, 숫자, 이름을 지어내지 않는다.
 다음 두 제목으로 결과를 나눈다.
@@ -33,7 +34,7 @@ MAX_TOKENS = 800  # 답 길이의 상한(토큰 수)
 KEY_HELP = ".env 파일에 UPSTAGE_API_KEY=키 한 줄을 적고 저장합니다. 배포한 앱은 Streamlit Secrets 에 같은 이름으로 넣습니다."
 
 
-# 채용 공고와 자소서의 요구 역량 및 근거를 한 번의 Solar 호출로 대조합니다.
+# 바꿀 자리: 기능 함수 두 자리. 기능 1 은 예시입니다. 기능 2 는 같은 모양으로 이 아래에 만듭니다
 def feature_1(job_posting, essay):
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -88,16 +89,17 @@ def run_feature(feature, *inputs):
 
 load_dotenv(".env", override=True)  # 화면을 다시 그릴 때마다 .env 를 다시 읽습니다
 
-# 핵심 기능 1 화면
-st.set_page_config(page_title="자소서 공고 적합도 점검")
-st.title("자소서 공고 적합도 점검")
+# 바꿀 자리: 화면 글(탭 제목, 제목, 설명, 입력 칸 이름, 버튼 글자, 안내 문장)
+st.set_page_config(page_title="자소서 첨삭 도우미")
+st.title("자소서 첨삭 도우미")
 st.write("채용 공고와 자소서를 입력하면 공고와 맞는 부분과 자소서에서 확인하기 어려운 역량을 알려 줍니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
 
+st.subheader("1. 공고와 자소서 비교")
 job_posting = st.text_area("채용 공고")
 essay = st.text_area("내 자소서")
-if st.button("핵심 기능 1: 공고와 자소서 비교하기", type="primary"):
+if st.button("공고와 비교하기", type="primary"):
     if not job_posting.strip() or not essay.strip():
         if not job_posting.strip():
             st.info("채용 공고가 비어 있습니다.")
@@ -108,11 +110,10 @@ if st.button("핵심 기능 1: 공고와 자소서 비교하기", type="primary"
         if answer:
             st.markdown(answer)
 
-# 핵심 기능 2 화면
-st.subheader("핵심 기능 2: 자소서 문장 첨삭")
+st.subheader("2. 문장 첨삭")
 st.write("자소서를 입력하면 고치면 좋을 문장과 다듬은 문장을 함께 보여 줍니다.")
 revision_essay = st.text_area("첨삭할 자소서", key="revision_essay")
-if st.button("핵심 기능 2: 자소서 첨삭하기"):
+if st.button("첨삭하기"):
     if not revision_essay.strip():
         st.info("자소서가 비어 있습니다.")
     else:
