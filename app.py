@@ -34,7 +34,7 @@ MAX_TOKENS = 800  # 답 길이의 상한(토큰 수)
 KEY_HELP = ".env 파일에 UPSTAGE_API_KEY=키 한 줄을 적고 저장합니다. 배포한 앱은 Streamlit Secrets 에 같은 이름으로 넣습니다."
 
 
-# 바꿀 자리: 기능 함수 두 자리. 기능 1 은 예시입니다. 기능 2 는 같은 모양으로 이 아래에 만듭니다
+# 바꿀 자리: 기능 함수 두 자리(feature_1, feature_2)
 def feature_1(job_posting, essay):
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -92,7 +92,7 @@ load_dotenv(".env", override=True)  # 화면을 다시 그릴 때마다 .env 를
 # 바꿀 자리: 화면 글(탭 제목, 제목, 설명, 입력 칸 이름, 버튼 글자, 안내 문장)
 st.set_page_config(page_title="자소서 첨삭 도우미")
 st.title("자소서 첨삭 도우미")
-st.write("채용 공고와 자소서를 입력하면 근거가 있는 공고와 맞는 부분과 빠진 역량을 알려 줍니다.")
+st.write("채용 공고와 자소서를 입력하면 공고와 맞는 부분과 빠진 역량을 근거와 함께 알려 줍니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
 
