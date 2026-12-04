@@ -1,6 +1,6 @@
 # 미니 앱: Streamlit 화면 하나에 Solar 호출을 이은 앱입니다.
 # 실행: uv run streamlit run app.py
-# "바꿀 자리" 주석 세 곳을 내 주제에 맞게 바꿉니다.
+# 자소서 첨삭 도우미의 핵심 기능 1을 제공합니다.
 import os
 
 import requests
@@ -9,20 +9,29 @@ from dotenv import load_dotenv
 
 from solar import chat
 
-# 바꿀 자리: SYSTEM_PROMPT 와 생성 파라미터
-SYSTEM_PROMPT = "너는 글을 요약하는 도우미다. 받은 글을 한국어 세 줄로 요약한다. 글에 없는 내용은 쓰지 않는다."
+SYSTEM_PROMPT = """너는 AI 서비스 기획자 신입 지원자의 자소서를 채용 공고와 대조하는 도우미다.
+반드시 입력된 채용 공고와 자소서에 근거해 한국어로 답한다. 자소서에 없는 경험, 성과, 숫자, 이름을 지어내지 않는다.
+다음 두 제목으로 결과를 나눈다.
+## 공고와 맞는 부분
+자소서에서 확인되는 내용과 그것이 공고의 어떤 요구와 맞는지 설명한다. 확인되는 내용이 없으면 그렇게 적는다.
+## 자소서에서 확인하기 어려운 역량
+공고가 요구하지만 자소서에서 근거를 찾기 어려운 역량을 적는다. 각 항목은 왜 확인하기 어려운지 설명하고, 해당 사항이 없으면 그렇게 적는다.
+자소서에 없는 내용은 경험처럼 제안하지 말고, 필요한 경우 보완할 점으로만 안내한다."""
 MODEL = "solar-mini-4"
 TEMPERATURE = 0.3  # 낮을수록 같은 입력에 비슷한 답이 나옵니다
-MAX_TOKENS = 500  # 답 길이의 상한(토큰 수)
+MAX_TOKENS = 800  # 답 길이의 상한(토큰 수)
 
 KEY_HELP = ".env 파일에 UPSTAGE_API_KEY=키 한 줄을 적고 저장합니다. 배포한 앱은 Streamlit Secrets 에 같은 이름으로 넣습니다."
 
 
-# 바꿀 자리: 기능 함수 두 자리. 기능 1 은 예시입니다. 기능 2 는 같은 모양으로 이 아래에 만듭니다
-def feature_1(text):
+# 채용 공고와 자소서의 요구 역량 및 근거를 한 번의 Solar 호출로 대조합니다.
+def feature_1(job_posting, essay):
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": text},
+        {
+            "role": "user",
+            "content": f"채용 공고:\n{job_posting}\n\n자소서:\n{essay}",
+        },
     ]
     result = chat(messages, model=MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS)
     return result["choices"][0]["message"]["content"]
@@ -60,18 +69,19 @@ def run_feature(feature, *inputs):
 
 load_dotenv(".env", override=True)  # 화면을 다시 그릴 때마다 .env 를 다시 읽습니다
 
-# 바꿀 자리: 화면 글(탭 제목, 제목, 설명, 입력 칸 이름, 버튼 글자, 안내 문장)
-st.set_page_config(page_title="글 세 줄 요약")
-st.title("글 세 줄 요약")
-st.write("글을 붙여 넣고 버튼을 누르면 Solar 가 세 줄로 요약합니다.")
+# 핵심 기능 1 화면
+st.set_page_config(page_title="자소서 공고 적합도 점검")
+st.title("자소서 공고 적합도 점검")
+st.write("채용 공고와 자소서를 입력하면 공고와 맞는 부분과 자소서에서 확인하기 어려운 역량을 알려 줍니다.")
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
 
-text = st.text_area("요약할 글")
-if st.button("요약하기", type="primary"):
-    if not text.strip():
-        st.info("입력 칸이 비어 있습니다. 내용을 적은 뒤 다시 누릅니다.")  # 빈 입력은 호출하지 않습니다
+job_posting = st.text_area("채용 공고")
+essay = st.text_area("내 자소서")
+if st.button("핵심 기능 1: 공고와 자소서 비교하기", type="primary"):
+    if not job_posting.strip() or not essay.strip():
+        st.info("채용 공고와 자소서 입력 칸이 비어 있습니다. 두 내용을 모두 적은 뒤 다시 누릅니다.")
     else:
-        answer = run_feature(feature_1, text)
+        answer = run_feature(feature_1, job_posting, essay)
         if answer:
-            st.write(answer)
+            st.markdown(answer)
